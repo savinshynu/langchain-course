@@ -12,6 +12,12 @@ from langchain_ollama import ChatOllama # LLM call
 from langchain_core.messages import HumanMessage # input to the LLM
 from langchain_tavily import TavilySearch # Websearch tool for AI agents
 
+# Whole Tavily custom function can be replaced by the TavilySearch tool
+from tavily import TavilyClient
+
+tav = TavilyClient() #Instantiating a Tavily Client with the Tavily API key
+
+
 @tool
 def search(query: str) -> str:
     """
@@ -23,7 +29,8 @@ def search(query: str) -> str:
 
     """
     print(f"Searching for {query} in database")
-    return "The weather in Kerala is sunny and high temperatures close to 30 degree celsius is expected"
+    return tav.search(query=query)
+
 
 
 def main():
@@ -36,14 +43,13 @@ def main():
     )
 
     # list of tools needed
-    tools = [search]
+    #tools = [search]
+    tools = [TavilySearch()]
 
     # Now create an agent here
     agent = create_agent(model=llm, tools=tools)
 
     # Now we call the agent
-    result = agent.invoke({"messages": HumanMessage(content="What's the weather in kerala?")})
-    print(result)
-
+    result = agent.invoke({"messages": HumanMessage(content="What are the major difference between data scientists and AI engineers? Should data scientists learn AI engineering skills?")})
 if __name__ == "__main__":
     main()
